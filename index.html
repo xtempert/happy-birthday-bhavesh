@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Bhavesh</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+      text-align: center;
+      background: linear-gradient(to bottom right, #ffe8d6, #fcb69f);
+    }
+
+    #countdown {
+      font-size: 2em;
+      margin-top: 20%;
+      color: #a52a2a;
+    }
+
+    #birthday-screen {
+      display: none;
+      animation: fadeIn 2s ease;
+    }
+
+    #birthday-screen h1 {
+      font-size: 3em;
+      color: #b33939;
+      margin-top: 20%;
+    }
+
+    button {
+      background-color: #b33939;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      margin-top: 20px;
+    }
+
+    #notebook {
+      display: none;
+      background: #fff;
+      width: 90%;
+      max-width: 400px;
+      min-height: 400px;
+      margin: 40px auto;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      padding: 40px 20px 20px 20px;
+      position: relative;
+    }
+
+    .disclaimer {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      width: 100%;
+      font-size: 0.8em;
+      color: #666;
+      font-style: italic;
+    }
+
+    .page {
+      display: none;
+      font-size: 1.2em;
+      line-height: 1.8;
+      color: #333;
+      padding: 20px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    #cake-section {
+      display: none;
+    }
+
+    .cake {
+      position: relative;
+      background: #ff9f43;
+      width: 150px;
+      height: 100px;
+      border-radius: 0 0 10px 10px;
+      margin: 40px auto;
+    }
+
+    .cake::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: 10px;
+      width: 130px;
+      height: 20px;
+      background: #6D4C41;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .signature {
+      display: none;
+      font-size: 1.3em;
+      color: #6D4C41;
+      margin-top: 20px;
+      animation: fadeIn 2s ease;
+    }
+
+    #share-btn {
+      display: none;
+      background: #4CAF50;
+    }
+
+    #cake-btn {
+      display: none;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #birthday-screen, #notebook, #cake-section {
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bg-music" src="https://cdn.pixabay.com/download/audio/2021/09/14/audio_29b30bde4b.mp3?filename=happy-birthday-song-1-6253.mp3" loop></audio>
+
+  <canvas id="confetti"></canvas>
+
+  <div id="countdown">Loading surprise...</div>
+
+  <div id="birthday-screen">
+    <h1>🎉 Happy Birthday Bhavesh 🎉</h1>
+    <button onclick="showNotebook()">Next</button>
+  </div>
+
+  <div id="notebook">
+    <div class="disclaimer">Click anywhere to continue...</div>
+    
+    <div class="page" id="page1">
+      From the very first smile you shared, the world around you became brighter.<br><br>
+      Today is your special day, Bhavesh — may your heart feel loved in every moment.
+    </div>
+
+    <div class="page" id="page2">
+      You've walked through days with kindness and strength, touching lives quietly yet deeply.<br><br>
+      I hope this year brings you endless peace, laughter, and dreams fulfilled.
+    </div>
+
+    <div class="page" id="page3">
+      Every candle on your cake carries a wish for you —<br><br>
+      for more joy, more courage, and more beautiful memories ahead.
+    </div>
+
+    <button id="cake-btn" onclick="showCake()">Cut the Cake 🍰</button>
+  </div>
+
+  <div id="cake-section">
+    <div class="cake"></div>
+    <h2 style="color:#b33939;">🍫 Happy Birthday Bhavesh 🍫</h2>
+  </div>
+
+  <div class="signature" id="signature">— From Tempert, your gaming partner</div>
+  <button id="share-btn" onclick="shareLink()">Share this 🎁</button>
+
+  <script>
+    const music = document.getElementById("bg-music");
+    const countdown = document.getElementById("countdown");
+    const birthdayScreen = document.getElementById("birthday-screen");
+    const notebook = document.getElementById("notebook");
+    const pages = document.querySelectorAll(".page");
+    const cakeBtn = document.getElementById("cake-btn");
+    const cakeSection = document.getElementById("cake-section");
+    const signature = document.getElementById("signature");
+    const shareBtn = document.getElementById("share-btn");
+    let currentPage = 0;
+
+    // Countdown
+    let count = 3;
+    const timer = setInterval(() => {
+      countdown.innerText = "Surprise in " + count + "...";
+      count--;
+      if (count < 0) {
+        clearInterval(timer);
+        countdown.style.display = "none";
+        birthdayScreen.style.display = "block";
+        music.play().catch(e => console.log("Music autoplay blocked"));
+        startConfetti();
+      }
+    }, 1000);
+
+    function showNotebook() {
+      birthdayScreen.style.display = "none";
+      notebook.style.display = "block";
+      showPage(0);
+      document.body.addEventListener("click", nextPage);
+    }
+
+    function showPage(n) {
+      pages.forEach(p => p.style.display = "none");
+      if (pages[n]) pages[n].style.display = "block";
+    }
+
+    function nextPage(e) {
+      if (e.target.tagName === 'BUTTON') return;
+      currentPage++;
+      if (currentPage < pages.length) {
+        showPage(currentPage);
+      } else {
+        document.body.removeEventListener("click", nextPage);
+        pages[pages.length - 1].style.display = "block";
+        cakeBtn.style.display = "inline-block";
+      }
+    }
+
+    function showCake() {
+      notebook.style.display = "none";
+      cakeSection.style.display = "block";
+      setTimeout(() => {
+        signature.style.display = "block";
+        shareBtn.style.display = "inline-block";
+      }, 2000);
+    }
+
+    function shareLink() {
+      if (navigator.share) {
+        navigator.share({ 
+          title: 'Happy Birthday Bhavesh', 
+          url: window.location.href 
+        }).catch(e => console.log('Share cancelled'));
+      } else {
+        alert('Copy this link: ' + window.location.href);
+      }
+    }
+
+    // Simple confetti
+    function startConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      let particles = [];
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 4 + 1,
+          d: Math.random() * 100,
+        });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(255,182,193,0.8)";
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        update();
+      }
+      let angle = 0;
+      function update() {
+        angle += 0.01;
+        particles.forEach(p => {
+          p.y += Math.cos(angle + p.d) + 1 + p.r / 2;
+          p.x += Math.sin(angle) * 2;
+          if (p.y > canvas.height) {
+            p.y = 0;
+            p.x = Math.random() * canvas.width;
+          }
+        });
+      }
+      setInterval(draw, 20);
+    }
+  </script>
+</body>
+</html>
